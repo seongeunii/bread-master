@@ -40,3 +40,8 @@
 .quiz-products { gap:10px}
 }
 
+.product-notes { border:1px solid #e2d5c3; border-radius:14px; background:#fffdf8; padding:6px 20px; margin:20px 0}
+.product-notes summary { cursor:pointer; font-weight:700; font-size:15px; padding:12px 0}
+.product-notes[open] { padding-bottom:20px}
+.product-notes .quiz-editor { margin:16px 0}
+.product-notes .quiz-group p { margin:10px 0 0; line-height:1.7; overflow-wrap:anywhere}

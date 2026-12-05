@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import type { Product, Category } from '../../lib/api'
 import { BreadArt } from '../../components/BreadArt'
+import { ProductNotes } from './ProductNotes'
 import './QuizManager.css'
 
 type Group = { id: string; name: string; status: 'proposed' | 'approved' | 'dismissed'; enabled: boolean; reason: string; product_ids: number[] }
@@ -69,6 +70,7 @@ export function QuizManager() {
 
   return <section className="quiz-manager" aria-label="퀴즈 그룹 관리">
     <p className="quiz-intro">헷갈리는 상품을 묶어 두 가지 방향으로 연습해요. 이름으로 자동 추천한 그룹은 관리자가 승인한 뒤에 출제돼요.</p>
+    {data && <ProductNotes products={data.products}/>}
     {error && <p className="account-error" role="alert">{error}</p>}
     {notice && <p className="quiz-notice" role="status">{notice}</p>}
     {!data ? <p role="status">{error ? '페이지를 다시 열어 주세요.' : '상품과 추천을 준비하고 있어요…'}</p> : <fieldset disabled={busy} className="quiz-controls">
