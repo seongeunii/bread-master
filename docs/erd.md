@@ -26,6 +26,12 @@ erDiagram
     USERS ||--o{ ASSESSMENTS : takes
     STORES ||--o{ ASSESSMENTS : scopes
     ASSESSMENTS ||--|{ ASSESSMENT_QUESTIONS : contains
+    STORES ||--o{ PRODUCT_NOTES : annotates
+    USERS ||--o{ AI_PRACTICE_REQUESTS : asks
+    STORES ||--o{ AI_PRACTICE_REQUESTS : scopes
+    AI_PRACTICE_REQUESTS ||--o{ AI_PRACTICE_SESSIONS : starts
+    AI_PRACTICE_SESSIONS ||--o{ AI_PRACTICE_QUESTIONS : contains
+    STORE_EXERCISES ||--o| AI_PRACTICE_QUESTIONS : records
     CATEGORIES ||--o{ PRODUCTS : classifies
     PRODUCTS ||--o{ QUESTIONS : target
     QUESTIONS ||--o| ANSWERS : answered
@@ -47,6 +53,8 @@ erDiagram
 | `store_exercises` | 매장 회원의 연습 기록 | 퀴즈 문항·주문·재고 세션마다 한 행. 사용자·매장·모드·스냅샷·정오·완료 시각 |
 | `assessments` | 10문항 평가 응시 | 사용자·매장·정책 버전·시작/제출 시각·확정 결과. 사용자와 매장 조합당 진행 중 응시 1개 |
 | `assessment_questions` | 평가 문항 | 응시 ID·문항 순서·보기 스냅샷·서버 정답 키·선택 답안 |
+| `product_notes` | 공간·상품별 구별 메모와 출처 | 관리자가 등록. AI 맞춤 연습의 확인 화면·해설에 표시 |
+| `ai_practice_requests`, `_sessions`, `_questions` | AI 맞춤 연습 요청·확인한 상품·문항 순서 | 문항의 채점 기록은 `store_exercises`에 저장. [AI 맞춤 연습](ai-practice.md) |
 | `categories`, `products` | 공개/개발 상품 카탈로그 | 계정 매장 메뉴와 별도 모델 |
 | `questions`, `answers` | 공개 체험 문항과 첫 제출 답안 | `answers`는 사용자 ID를 갖지 않아 개인 학습 이력으로 쓸 수 없음 |
 | `delivery_orders`, `inventory_practices` | 배달·POS 주문과 재고 연습 상태 | 매장 계정으로 시작한 경우 같은 ID의 `store_exercises`에서 소유자를 확인 |
