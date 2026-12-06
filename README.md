@@ -31,9 +31,9 @@
 
 ### AI 맞춤 연습
 
-언어 모델은 문장을 읽고 네 가지 읽기 전용 도구(`search_products`, `get_similar_products`, `get_product_facts`, `create_practice_session`) 중 무엇을 부를지만 정합니다. 공간과 사용자는 서버가 넣고, 화면의 상품 이름·분류·구별 메모는 DB 값만 씁니다. 모델 설정이 없거나 응답이 없으면 일반 퀴즈로 안내합니다. 자동 테스트는 가짜 모델로 실행하며, 실제 모델을 연결한 동작과 정확도는 아직 확인하지 못했습니다.
+언어 모델은 문장을 읽고 네 가지 읽기 전용 도구(`search_products`, `get_similar_products`, `get_product_facts`, `create_practice_session`) 중 무엇을 부를지만 정합니다. 공간과 사용자는 서버가 넣고, 화면의 상품 이름·분류·구별 메모는 DB 값만 씁니다. 모델 설정이 없거나 응답이 없으면 일반 퀴즈로 안내합니다. 자동 테스트는 가짜 모델로 실행합니다. 실제 로컬 모델(Ollama `qwen3:4b-instruct`)을 연결해 요청부터 5문항 채점까지 이어지는 것을 2026-12-06에 한 기기에서 확인했고, 반복 측정한 정확도와 다른 기기의 응답 시간은 확인하지 못했습니다.
 
-[흐름·도구·설정·검증 상태](docs/ai-practice.md)
+[흐름·도구·설정·화면·검증 상태](docs/ai-practice.md)
 
 ## 화면 예시
 
