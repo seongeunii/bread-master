@@ -119,6 +119,30 @@ def initialize():
             id TEXT PRIMARY KEY, assessment_id TEXT NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
             position INTEGER NOT NULL, question TEXT NOT NULL, correct_id INTEGER NOT NULL,
             selected_id INTEGER, UNIQUE(assessment_id,position));
+        CREATE TABLE IF NOT EXISTS product_notes(
+            store_id TEXT NOT NULL REFERENCES stores(id), product_id INTEGER NOT NULL,
+            note TEXT NOT NULL, source TEXT NOT NULL,
+            updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(store_id,product_id));
+        CREATE TABLE IF NOT EXISTS ai_practice_requests(
+            id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            store_id TEXT NOT NULL REFERENCES stores(id), message TEXT NOT NULL,
+            status TEXT NOT NULL, candidate_ids TEXT NOT NULL, proposed_ids TEXT NOT NULL,
+            trace TEXT NOT NULL, model TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+        CREATE INDEX IF NOT EXISTS ai_practice_requests_owner ON ai_practice_requests(store_id,user_id);
+        CREATE TABLE IF NOT EXISTS ai_practice_sessions(
+            id TEXT PRIMARY KEY,
+            request_id TEXT NOT NULL REFERENCES ai_practice_requests(id) ON DELETE CASCADE,
+            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            store_id TEXT NOT NULL REFERENCES stores(id), product_ids TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS ai_practice_questions(
+            session_id TEXT NOT NULL REFERENCES ai_practice_sessions(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL,
+            exercise_id TEXT NOT NULL REFERENCES store_exercises(id) ON DELETE CASCADE,
+            PRIMARY KEY(session_id,position));
 
         ''')
         # 기존 개발 DB를 삭제하지 않고 컬럼을 추가합니다.

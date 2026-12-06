@@ -104,7 +104,9 @@ app.include_router(workspaces_router)
 from .store_admin import router as store_admin_router
 from . import store_catalog, store_import, store_link
 from . import quiz_groups
+from . import ai_practice
 app.include_router(store_admin_router)
+app.include_router(ai_practice.router)
 from .assessments import router as assessments_router
 app.include_router(assessments_router)
 install_web(app)

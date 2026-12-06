@@ -13,8 +13,9 @@ def all_products(db):
                                         JOIN categories c ON p.category_id=c.id
                                         WHERE p.is_sample=0 OR NOT EXISTS(SELECT 1 FROM products WHERE is_sample=0) ORDER BY p.id''')]
 
-def build_question(db, mode, exclude_ids, scope=None):
+def build_question(db, mode, exclude_ids, scope=None, groups=None):
     # 모든 퀴즈는 동일한 POS 분류를 사용합니다.
+    # groups를 주면 승인된 그룹 대신 그 상품 묶음에서만 출제합니다(맞춤 연습).
     from .pos import catalog
     layout = catalog(db, scope[1] if scope else None)
     if scope:
@@ -25,7 +26,11 @@ def build_question(db, mode, exclude_ids, scope=None):
     eligible = [p for p in pool if p['id'] not in exclude_ids]
     matching_groups = []
     if mode in ('name', 'similar-photo'):
-        if scope:
+        if groups is not None:
+            available = {p['id'] for p in pool}
+            matching_groups = [ids for ids in ([pid for pid in group if pid in available] for group in groups)
+                               if len(ids) >= 2]
+        elif scope:
             from .quiz_groups import playable_groups
             matching_groups = playable_groups(db, scope[1], pool)
         else:
