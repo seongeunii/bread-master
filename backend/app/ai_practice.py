@@ -26,14 +26,19 @@ SEARCH_LIMIT = 8        # 도구 한 번이 모델에 돌려주는 상품 수
 CANDIDATE_LIMIT = 12    # 확인 화면에 보여 주는 상품 수
 MAX_STEPS = 6           # 한 요청에서 모델을 부르는 횟수
 MAX_TOOL_CALLS = 12     # 한 요청에서 실행하는 도구 호출 수
+MAX_OUTPUT_TOKENS = 256  # 모델 응답 한 번의 길이. 도구 호출에는 충분하고, 긴 설명은 여기서 끊깁니다.
 REQUESTS_PER_WINDOW = 20
+# 생각 단계가 없는 판을 씁니다. qwen3:4b(생각 전용 판)는 도구를 부르기 전에 제한 시간을 넘겼습니다.
+DEFAULT_MODEL = 'qwen3:4b-instruct'
 
-SYSTEM = '''당신은 베이커리 근무자의 상품 구분 연습을 준비하는 도우미입니다.
+SYSTEM = '''당신은 베이커리 근무자의 상품 구분 연습을 준비하는 도우미입니다. 설명 문장은 쓰지 않고 도구만 호출합니다.
 1. 사용자가 헷갈린다고 말한 상품을 search_products로 하나씩 찾습니다. 검색어에는 상품 이름만 넣습니다.
-2. 사용자가 상품을 하나만 말했거나 비슷한 상품을 원하면 get_similar_products로 같은 그룹의 상품을 찾습니다.
-3. 연습할 상품이 두 개 이상 정해지면 create_practice_session을 호출해 제안하고 끝냅니다.
-4. 상품 id는 도구 결과에 나온 것만 씁니다. 도구 결과에 없는 상품이나 특징을 지어내지 않습니다.
-5. 상품을 찾지 못하면 다른 검색어로 한두 번 더 찾아보고, 그래도 없으면 도구를 부르지 말고 "찾지 못했습니다"라고만 답합니다.'''
+2. 찾은 상품 가운데 사진이 있는(has_photo가 true인) 상품이 2~6개이면 다른 도구를 부르지 말고 바로 create_practice_session을 호출하고 끝냅니다. 사진이 없는 상품은 넣지 않습니다.
+3. 찾은 상품이 하나뿐이거나 사용자가 "비슷한" 상품을 원할 때에만 get_similar_products를 호출하고, 그 결과를 합쳐 create_practice_session을 호출합니다.
+4. 사진이 있는 상품이 6개를 넘으면 도구를 더 부르지 말고 "직접 골라 주세요"라고만 답합니다.
+5. 상품 id는 도구 결과에 나온 것만 씁니다. 도구 결과에 없는 상품이나 특징을 지어내지 않습니다.
+6. 상품을 찾지 못하면 다른 검색어로 한두 번 더 찾아보고, 그래도 없으면 도구를 부르지 말고 "찾지 못했습니다"라고만 답합니다.
+7. 상품 연습과 관계없는 요청에는 도구를 부르지 말고 "찾지 못했습니다"라고만 답합니다.'''
 
 
 def _tool(name, description, properties, required):
@@ -68,7 +73,8 @@ class OllamaClient:
         try:
             response = httpx.post(self.url + '/api/chat', timeout=timeout, json={
                 'model': self.model, 'messages': messages, 'tools': tools,
-                'stream': False, 'think': False, 'options': {'temperature': 0}})
+                'stream': False, 'think': False,
+                'options': {'temperature': 0, 'num_predict': MAX_OUTPUT_TOKENS}})
             response.raise_for_status()
             message = response.json()['message']
             calls = []
@@ -94,7 +100,7 @@ def settings():
     except ValueError:
         timeout = 60.0
     return {'url': os.environ.get('BREAD_AI_URL', 'http://127.0.0.1:11434').rstrip('/'),
-            'model': os.environ.get('BREAD_AI_MODEL', 'qwen3:4b'), 'timeout': max(1.0, timeout)}
+            'model': os.environ.get('BREAD_AI_MODEL', DEFAULT_MODEL), 'timeout': max(1.0, timeout)}
 
 
 def get_client():
@@ -223,7 +229,7 @@ def create_practice_session(run, db, args):
         return {'error': f'서로 다른 상품 {MIN_PRODUCTS}~{MAX_PRODUCTS}개가 필요합니다.'}, '상품 수가 맞지 않아 거절'
     without_photo = [pid for pid in ids if not run.found[pid]['has_photo']]
     if without_photo:
-        return {'error': f'사진이 없어 출제할 수 없는 상품입니다: {without_photo}'}, '사진 없는 상품이 있어 거절'
+        return {'error': f'사진이 없어 출제할 수 없는 상품입니다: {without_photo}. 이 상품을 빼고 다시 호출하세요.'}, '사진 없는 상품이 있어 거절'
     run.proposed = ids
     return {'ok': True, 'note': '사용자 확인을 기다립니다.'}, f'연습 상품 {len(ids)}개 제안'
 

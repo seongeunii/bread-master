@@ -285,9 +285,10 @@ def test_ollama_client_request_shape_and_error_mapping(monkeypatch):
                 {'function': {'name': 'search_products', 'arguments': '소금빵'}}]}})
 
     monkeypatch.setattr(ai_practice.httpx, 'post', fake_post)
-    reply = ai_practice.OllamaClient('http://127.0.0.1:11434', 'qwen3:4b').chat([{'role': 'user', 'content': 'x'}], ai_practice.TOOLS, 12)
+    reply = ai_practice.OllamaClient('http://127.0.0.1:11434', 'qwen3:4b-instruct').chat([{'role': 'user', 'content': 'x'}], ai_practice.TOOLS, 12)
     assert sent['url'] == 'http://127.0.0.1:11434/api/chat' and sent['timeout'] == 12
-    assert sent['body']['model'] == 'qwen3:4b' and sent['body']['stream'] is False
+    assert sent['body']['model'] == 'qwen3:4b-instruct' and sent['body']['stream'] is False
+    assert sent['body']['think'] is False and sent['body']['options'] == {'temperature': 0, 'num_predict': ai_practice.MAX_OUTPUT_TOKENS}
     assert [tool['function']['name'] for tool in sent['body']['tools']] == list(ai_practice.HANDLERS)
     assert reply['tool_calls'] == [
         {'name': 'search_products', 'arguments': {'query': '소금빵'}},
@@ -306,7 +307,7 @@ def test_ollama_client_request_shape_and_error_mapping(monkeypatch):
     for failing in (broken, timed_out, malformed):
         monkeypatch.setattr(ai_practice.httpx, 'post', failing)
         with pytest.raises(ai_practice.ModelError):
-            ai_practice.OllamaClient('http://127.0.0.1:11434', 'qwen3:4b').chat([], ai_practice.TOOLS, 1)
+            ai_practice.OllamaClient('http://127.0.0.1:11434', 'qwen3:4b-instruct').chat([], ai_practice.TOOLS, 1)
 
 
 def test_settings_enable_only_the_ollama_provider(monkeypatch):
@@ -319,6 +320,6 @@ def test_settings_enable_only_the_ollama_provider(monkeypatch):
     monkeypatch.setenv('BREAD_AI_URL', 'http://localhost:11434/')
     monkeypatch.setenv('BREAD_AI_TIMEOUT', 'abc')
     client = ai_practice.get_client()
-    assert (client.url, client.model) == ('http://localhost:11434', 'qwen3:4b')
+    assert (client.url, client.model) == ('http://localhost:11434', 'qwen3:4b-instruct')
     assert ai_practice.model_timeout() == 60
     assert db.DB_PATH   # 설정을 읽는 동안 DB를 건드리지 않습니다.
