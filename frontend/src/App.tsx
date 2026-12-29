@@ -13,24 +13,29 @@ import { QuizManager } from './features/account/QuizManager'
 import { StoreAdmin } from './features/account/StoreAdmin'
 import { useAccount } from './features/account/useAccount'
 import { ModeSelect } from './features/mode/ModeSelect'
-import type { AppMode } from './features/mode/ModeSelect'
+import { IndustrySelect } from './features/mode/IndustrySelect'
+import { CafePractice } from './features/cafe/CafePractice'
 import { Kiosk } from './features/kiosk/Kiosk'
 import './App.css'
 
 type View = 'catalog' | 'learning' | 'inventory' | 'account' | 'manage' | 'progress' | 'settings' | 'quiz-manage' | 'assessment' | 'ai-practice'
-const modeFromHash = (): AppMode | null => window.location.hash === '#worker' ? 'worker' : window.location.hash === '#customer' ? 'customer' : null
+type Route = 'mode' | 'worker' | 'worker/bakery' | 'worker/cafe' | 'customer'
+const ROUTES: Route[] = ['worker', 'worker/bakery', 'worker/cafe', 'customer']
+const routeFromHash = (): Route => ROUTES.find(route => window.location.hash === `#${route}`) ?? 'mode'
 
 export default function App() {
-  const [mode, setMode] = useState(modeFromHash)
+  const [route, setRoute] = useState(routeFromHash)
   useEffect(() => {
-    const sync = () => { setMode(modeFromHash()); window.scrollTo(0, 0) }
+    const sync = () => { setRoute(routeFromHash()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
-  const select = (next: AppMode | null) => { window.location.hash = next ?? '' }
-  if (mode === 'customer') return <Kiosk onExit={() => select(null)}/>
-  if (mode === 'worker') return <WorkerApp onExit={() => select(null)}/>
-  return <ModeSelect onSelect={select}/>
+  const open = (next: Route) => { window.location.hash = next === 'mode' ? '' : next }
+  if (route === 'customer') return <Kiosk onExit={() => open('mode')}/>
+  if (route === 'worker') return <IndustrySelect onSelect={industry => open(`worker/${industry}`)} onBack={() => open('mode')}/>
+  if (route === 'worker/cafe') return <CafePractice onExit={() => open('worker')}/>
+  if (route === 'worker/bakery') return <WorkerApp onExit={() => open('worker')}/>
+  return <ModeSelect onSelect={open}/>
 }
 
 function WorkerApp({ onExit }: { onExit: () => void }) {
@@ -84,7 +89,7 @@ function WorkspaceApp({ account, onExit }: { account: ReturnType<typeof useAccou
   }
   function exitMode() {
     if (['manage', 'quiz-manage', 'learning', 'inventory', 'ai-practice', 'assessment'].includes(view)
-      && !window.confirm('입력이나 연습을 저장·종료했는지 확인해 주세요. 모드 선택으로 나갈까요?')) return
+      && !window.confirm('입력이나 연습을 저장·종료했는지 확인해 주세요. 업종 선택으로 나갈까요?')) return
     onExit()
   }
   const [switching, setSwitching] = useState(false)
@@ -104,7 +109,7 @@ function WorkspaceApp({ account, onExit }: { account: ReturnType<typeof useAccou
       <button className={view === 'progress' ? 'active' : ''} onClick={() => navigate('progress')}>근무자 학습 현황</button>
       <button className={view === 'settings' ? 'active' : ''} onClick={() => navigate('settings')}>매장 설정</button>
       <button onClick={() => { setPreview(true); navigate('catalog') }}>근무자 화면 미리보기</button>
-    </> : <><button className={view === 'catalog' ? 'active' : ''} onClick={() => navigate('catalog')}>상품 도감</button><button className={view === 'learning' ? 'active' : ''} onClick={() => navigate('learning')}>상품명 퀴즈</button>{space && <button className={view === 'ai-practice' ? 'active' : ''} onClick={() => navigate('ai-practice')}>AI 맞춤 연습</button>}{personal && <><button className={view === 'manage' ? 'active' : ''} onClick={() => navigate('manage')}>내 POS 관리</button><button className={view === 'quiz-manage' ? 'active' : ''} onClick={() => navigate('quiz-manage')}>퀴즈 관리</button></>}{isWorker && <button className={view === 'assessment' ? 'active' : ''} onClick={() => navigate('assessment')}>업무 평가</button>}<button className={view === 'inventory' ? 'active' : ''} onClick={() => navigate('inventory')}>재고 등록</button>{isAdmin && <button onClick={() => { setPreview(false); navigate('manage') }}>관리자 화면으로 돌아가기</button>}</>}<button onClick={exitMode}>모드 선택</button></nav>{account.session?.enabled === false ? <span className="demo-tag">로그인 없는 체험</span> : <button className="account-nav" onClick={() => navigate('account')}>{account.loading ? '계정 확인 중…' : account.session?.user ? '내 계정' : '로그인 · 회원가입'}</button>}</header>
+    </> : <><button className={view === 'catalog' ? 'active' : ''} onClick={() => navigate('catalog')}>상품 도감</button><button className={view === 'learning' ? 'active' : ''} onClick={() => navigate('learning')}>상품명 퀴즈</button>{space && <button className={view === 'ai-practice' ? 'active' : ''} onClick={() => navigate('ai-practice')}>AI 맞춤 연습</button>}{personal && <><button className={view === 'manage' ? 'active' : ''} onClick={() => navigate('manage')}>내 POS 관리</button><button className={view === 'quiz-manage' ? 'active' : ''} onClick={() => navigate('quiz-manage')}>퀴즈 관리</button></>}{isWorker && <button className={view === 'assessment' ? 'active' : ''} onClick={() => navigate('assessment')}>업무 평가</button>}<button className={view === 'inventory' ? 'active' : ''} onClick={() => navigate('inventory')}>재고 등록</button>{isAdmin && <button onClick={() => { setPreview(false); navigate('manage') }}>관리자 화면으로 돌아가기</button>}</>}<button onClick={exitMode}>업종 선택</button></nav>{account.session?.enabled === false ? <span className="demo-tag">로그인 없는 체험</span> : <button className="account-nav" onClick={() => navigate('account')}>{account.loading ? '계정 확인 중…' : account.session?.user ? '내 계정' : '로그인 · 회원가입'}</button>}</header>
     <main className="mx-auto max-w-6xl px-5 py-10 md:px-10">
       {error && ['account', 'manage', 'settings', 'progress', 'quiz-manage'].includes(view) && <p role="alert" className="account-error">{error}</p>}
       <div className="eyebrow">A LITTLE PRACTICE, A BETTER FIRST DAY</div>

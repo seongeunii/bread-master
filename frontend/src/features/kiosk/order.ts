@@ -22,12 +22,17 @@ export const MENU: MenuItem[] = [
   { id: 'latte', name: '카페라테', category: 'coffee', price: 3800, temps: ['hot', 'ice'], color: '#c49a6c' },
   { id: 'vanilla', name: '바닐라라테', category: 'coffee', price: 4200, temps: ['hot', 'ice'], color: '#dcbd8b' },
   { id: 'mocha', name: '카페모카', category: 'coffee', price: 4300, temps: ['hot', 'ice'], color: '#7b4a32' },
+  { id: 'cappuccino', name: '카푸치노', category: 'coffee', price: 3900, temps: ['hot', 'ice'], color: '#e0c39c' },
+  { id: 'coldbrew', name: '콜드브루', category: 'coffee', price: 4000, temps: ['ice'], color: '#3a2119' },
   { id: 'yuja', name: '유자차', category: 'drink', price: 4000, temps: ['hot', 'ice'], color: '#efb52e' },
   { id: 'greentea', name: '녹차', category: 'drink', price: 3500, temps: ['hot', 'ice'], color: '#9bb05a' },
   { id: 'choco', name: '초코라테', category: 'drink', price: 4200, temps: ['hot', 'ice'], color: '#6d3d2a' },
   { id: 'strawberry', name: '딸기주스', category: 'drink', price: 4800, temps: ['ice'], color: '#e4616b' },
+  { id: 'lemontea', name: '레몬차', category: 'drink', price: 4000, temps: ['hot', 'ice'], color: '#f2d75c' },
+  { id: 'lemonade', name: '레몬에이드', category: 'drink', price: 4500, temps: ['ice'], color: '#f6e27a' },
   { id: 'cheesecake', name: '치즈케이크', category: 'dessert', price: 5500, temps: [], color: '#f3d98b' },
   { id: 'chococake', name: '초코케이크', category: 'dessert', price: 5800, temps: [], color: '#70412d' },
+  { id: 'carrotcake', name: '당근케이크', category: 'dessert', price: 5700, temps: [], color: '#c9793a' },
 ]
 
 export const MISSIONS: Mission[] = [
@@ -70,7 +75,7 @@ export function josa(word: string, withFinal: string, withoutFinal: string) {
 const press = (label: string) => `‘${label}’${josa(label, '을', '를')} 눌러 주세요.`
 
 /** 미션과 다른 점. 빈 배열이면 미션대로 주문한 것입니다. */
-export function differences(mission: Mission, place: Place | null, cart: Line[]): string[] {
+export function differences(mission: Pick<Mission, 'place' | 'lines'>, place: Place | null, cart: Line[]): string[] {
   const result: string[] = []
   if (place !== mission.place) result.push(`‘${PLACE_LABEL[mission.place]}’를 골라야 해요.`)
   const actual = new Map(cart.map(line => [lineKey(line), line]))

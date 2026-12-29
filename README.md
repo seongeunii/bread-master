@@ -8,7 +8,9 @@
 
 첫 화면에서 두 모드 중 하나를 고릅니다. 로그인은 필요하지 않습니다.
 
-- **알바생 모드** (`#worker`): 베이커리 상품·POS·배달·재고 연습. 아래 표의 기능입니다.
+- **알바생 모드** (`#worker`): 업종을 고릅니다.
+  - 베이커리(`#worker/bakery`): 상품·POS·배달·재고 연습. 아래 표의 기능입니다.
+  - 카페(`#worker/cafe`): 주문 말 퀴즈와 POS 주문받기. [출제·채점 기준](docs/cafe-practice.md)
 - **손님 모드** (`#customer`): 가상 카페 '모락카페'의 키오스크 주문 연습. [흐름과 설계 기준](docs/customer-kiosk.md)
 
 | 메뉴 | 가능한 작업 |
@@ -91,7 +93,8 @@
 | 검증 | pytest, TypeScript 빌드, oxlint, GitHub Actions |
 
 주요 모듈:
-- frontend/src/features/mode: 첫 화면 모드 선택
+- frontend/src/features/mode: 첫 화면 모드 선택, 업종 선택
+- frontend/src/features/cafe: 카페 연습(화면은 CafePractice.tsx, 출제·채점은 cafe.ts)
 - frontend/src/features/kiosk: 손님 모드 키오스크 연습(화면은 Kiosk.tsx, 메뉴·미션·비교 규칙은 order.ts)
 - frontend/src/features/catalog: 도감
 - frontend/src/features/learning: 단계 선택·일반 퀴즈·점수
