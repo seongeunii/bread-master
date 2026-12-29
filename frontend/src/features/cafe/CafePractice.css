@@ -1,0 +1,33 @@
+.cafe{max-width:1080px;margin:0 auto;padding:32px 20px 60px;color:#2e1d12;font-size:17px;line-height:1.6;word-break:keep-all}
+.cafe h1{margin:0 0 14px;outline:none}.cafe-lead{margin:0 0 24px}
+.cafe button{min-height:48px;padding:8px 14px;border:2px solid #cdb9a1;border-radius:10px;background:#fff;color:inherit;font-size:16px;font-weight:700}
+.cafe button:disabled{opacity:1}
+.cafe button.cafe-main{min-height:56px;padding:10px 24px;border-color:#5f3822;background:#5f3822;color:#fff;font-size:18px}
+.cafe button.cafe-main:disabled{border-color:#d5cabb;background:#e9e3da;color:#6b5d50}
+.cafe-practices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cafe .cafe-practices button{padding:28px 24px;border-radius:18px;text-align:left;font-weight:400}.cafe-practices strong{display:block;margin-bottom:8px;font-size:24px}.cafe-practices span{font-size:17px}
+.cafe-progress{display:flex;justify-content:space-between;margin:0 0 14px;font-size:17px}
+.cafe-speech{position:sticky;top:8px;z-index:1;margin:0 0 26px;padding:20px 22px;border-radius:16px;background:#fff0b8;font-size:21px;font-weight:700}
+.cafe-speech:after{content:'';position:absolute;left:34px;bottom:-12px;border:solid transparent;border-width:12px 12px 0;border-top-color:#fff0b8}
+.cafe-options{display:grid;gap:12px;margin-bottom:18px}.cafe .cafe-options button{display:flex;justify-content:space-between;align-items:center;min-height:62px;padding:12px 20px;text-align:left;font-size:18px}
+.cafe-options em{font-style:normal;font-size:15px}.cafe .cafe-options .right{border-color:#2f6b45;background:#e4f1e6}.cafe .cafe-options .wrong{border-color:#b5432b;background:#ffe9dc}
+.cafe-feedback{margin-bottom:18px;padding:18px 20px;border-radius:14px;outline:none}.cafe-feedback.right{background:#e4f1e6}.cafe-feedback.wrong{background:#ffe9dc}.cafe-feedback b{font-size:19px}.cafe-feedback p{margin:4px 0 0}
+.cafe-feedback ul{margin:8px 0 0;padding-left:20px;list-style:disc}.cafe-feedback .cafe-main{width:100%;margin-top:14px}
+.cafe-pos{display:grid;grid-template-columns:minmax(0,1fr) 390px;align-items:start;gap:18px}
+.cafe-products,.cafe-ledger{padding:16px;border:2px solid #cdb9a1;border-radius:16px;background:#f7f0e5}
+.cafe-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cafe .cafe-tabs [aria-pressed=true],.cafe .cafe-place [aria-pressed=true],.cafe .cafe-toggle [aria-pressed=true]{border-color:#5f3822;background:#5f3822;color:#fff}
+.cafe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cafe .cafe-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:92px;padding:8px 4px;border-top-width:8px}.cafe-grid span{font-size:15px;font-weight:400}
+.cafe-ledger{background:#fff}.cafe-ledger h2{font-size:18px}.cafe-ledger p{margin:0}
+.cafe-ledger>ul{margin:0;padding:0;list-style:none}.cafe-ledger>ul>li{padding:12px 0;border-bottom:1px solid #e3d6c4}
+.cafe-line{display:flex;align-items:center;justify-content:space-between;gap:8px}.cafe-line+.cafe-line{margin-top:8px}
+.cafe-toggle{display:flex;gap:4px}.cafe .cafe-toggle button{min-height:46px;padding:6px 10px;font-size:15px}.cafe .cafe-toggle .hot[aria-pressed=true]{border-color:#b5432b;background:#b5432b}.cafe .cafe-toggle .ice[aria-pressed=true]{border-color:#246792;background:#246792}
+.cafe-count{display:flex;align-items:center;gap:8px}.cafe-count button{min-width:48px}.cafe-count output{min-width:38px;text-align:center;font-weight:700}
+.cafe-place,.cafe-payments{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.cafe .cafe-total{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px}.cafe-total strong{font-size:24px}
+.cafe .cafe-blocked{margin-top:8px;font-size:15px}.cafe-ledger .cafe-feedback{margin:14px 0 0}
+.cafe-note{margin:18px 0 0;font-size:15px}
+.cafe-summary ul{display:grid;gap:12px;margin:0 0 24px;padding:0;list-style:none}.cafe-summary li{padding:16px 18px;border:2px solid #cdb9a1;border-radius:14px;background:#fff}.cafe-summary li span{display:block}
+.cafe-actions{display:flex;flex-wrap:wrap;gap:12px}.cafe .cafe-actions button{min-height:56px;padding-inline:22px;font-size:18px}
+@media(max-width:860px){.cafe{padding-top:22px}.cafe-pos{grid-template-columns:minmax(0,1fr)}.cafe-practices{grid-template-columns:1fr}.cafe-speech{font-size:19px}}
+@media(max-width:400px){.cafe{padding-inline:14px}.cafe-products,.cafe-ledger{padding:12px}.cafe .cafe-toggle button{padding-inline:8px}.cafe .cafe-grid button{font-size:15px}}

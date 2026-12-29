@@ -8,3 +8,4 @@
 .mode-cards strong{margin:18px 0 8px;font-size:30px}.mode-cards span{font-size:19px;line-height:1.6}
 .mode-note{margin:26px 0 0;font-size:17px;line-height:1.6}
 @media(max-width:600px){.mode-select{padding-top:24px}.mode-brand{margin-bottom:24px}.mode-cards{grid-template-columns:1fr;gap:14px}.mode-cards button{padding:20px}.mode-cards svg{height:96px}.mode-cards strong{margin-top:10px;font-size:26px}.mode-cards span{font-size:18px}}
+.mode-back{min-height:48px;margin-bottom:22px;padding:8px 18px;border:2px solid #cdb9a1;border-radius:12px;background:#fff;color:inherit;font-size:17px;font-weight:700}
